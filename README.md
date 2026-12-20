@@ -120,7 +120,9 @@ This is an independently developed plugin. It is not made, endorsed or supported
 
 ## Support
 
-Tips are optional (Ko-fi). They help us keep shipping and maintaining free tools.
+We'd be happy if Media Compare is useful to you.
+
+If you like it, a coffee on Ko-fi would mean a lot to us. Your support will go toward plugin development.
 
 [![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/unagitech)
 

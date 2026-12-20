@@ -205,7 +205,9 @@ cache: off
 
 ## 応援
 
-Tip は任意です（Ko-fi）。無料のツールを作り、保守していく助けになります。
+Media Compare が役に立てたら嬉しいです。
+
+気に入っていただけたら、Ko-fi からコーヒーを一杯おごってもらえると励みになります。いただいた応援は、プラグイン開発に役立たせていただきます。
 
 [![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/unagitech)
 
