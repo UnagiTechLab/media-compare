@@ -2,6 +2,12 @@ import { strict as assert } from "assert";
 import { frameFromTime, frameCount, lastFrame, needsResync, timeForFrame, clampFrame } from "../src/frames";
 import { blockAbove, memoInsertLine, memoLine, parseSpec, mediaKind, MEMO_LINE } from "../src/parse";
 import { classifyPath } from "../src/paths";
+import { lang } from "../src/i18n";
+
+const globals = globalThis as { window?: { moment?: { locale: () => string } } };
+function setLanguage(locale: string): void {
+  globals.window = { moment: { locale: () => locale } };
+}
 
 let passed = 0;
 function test(name: string, fn: () => void): void {
@@ -84,10 +90,30 @@ test("resync threshold is half a frame", () => {
 });
 
 test("memo line format", () => {
+  setLanguage("ja");
   assert.equal(memoLine(235, "v02"), "- F235（v02）：");
   assert.ok(MEMO_LINE.test("- F235（v02）：口が赤い"));
   assert.ok(MEMO_LINE.test("- F12："));
   assert.equal(MEMO_LINE.test("- ふつうのメモ"), false);
+});
+
+test("interface language follows Obsidian", () => {
+  setLanguage("ja");
+  assert.equal(lang(), "ja");
+  assert.equal(memoLine(235, "v02"), "- F235（v02）：");
+  assert.ok(parseSpec("a: x.png").errors.some((e) => e.includes("ファイルのパス")));
+
+  setLanguage("en");
+  assert.equal(lang(), "en");
+  assert.equal(memoLine(235, "v02"), "- F235 (v02):");
+  assert.equal(memoLine(12, ""), "- F12:");
+  assert.ok(MEMO_LINE.test("- F235 (v02): mouth is red"));
+  assert.ok(MEMO_LINE.test("- F12:"));
+  assert.ok(parseSpec("a: x.png").errors.some((e) => e.includes("Enter the path")));
+  assert.ok(parseSpec("a: a.png\nb: b.png\ncache: maybe").errors.some((e) => e.includes("Use on or off")));
+
+  setLanguage("fr");
+  assert.equal(lang(), "en");
 });
 
 test("memo goes after the block and existing memos", () => {

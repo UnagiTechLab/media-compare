@@ -1,6 +1,6 @@
 {
   "name": "media-compare",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Compare two images or videos side by side, with a wipe, or by blinking between them.",
   "main": "main.js",
   "scripts": {

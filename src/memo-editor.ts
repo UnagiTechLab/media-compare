@@ -7,6 +7,7 @@
 import { RangeSetBuilder, type Extension } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { MEMO_LINE } from "./parse";
+import { t } from "./i18n";
 
 class FrameWidget extends WidgetType {
   constructor(readonly text: string, readonly frame: string) {
@@ -22,7 +23,7 @@ class FrameWidget extends WidgetType {
     span.className = "rc-memo-frame";
     span.dataset.frame = this.frame;
     span.textContent = this.text;
-    span.title = "このコマへ移動";
+    span.title = t("jumpTitle");
     return span;
   }
 

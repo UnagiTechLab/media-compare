@@ -10,6 +10,8 @@
 
 Vault の外にあるファイル（`D:\renders\...` など）も、そのまま読み込めます。そのため、パソコン版の Obsidian 専用です。
 
+ボタンとメッセージは、Obsidian の言語設定に合わせて表示されます。Obsidian が日本語なら日本語、それ以外なら英語になります。
+
 ## 入れ方
 
 1. [最新のリリース](https://github.com/UnagiTechLab/media-compare/releases/latest)から `main.js`、`manifest.json`、`styles.css` をダウンロードします。

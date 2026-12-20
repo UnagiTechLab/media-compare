@@ -177,15 +177,15 @@ function readMp4Video(buffer) {
     const durations = [];
     if (stts) {
       const n = view.getUint32(stts.start + stts.header + 4);
-      let t = 0;
+      let t2 = 0;
       for (let i = 0; i < n; i++) {
         const base = stts.start + stts.header + 8 + i * 8;
         const count = view.getUint32(base);
         const delta = view.getUint32(base + 4);
         for (let j = 0; j < count; j++) {
-          decodeTimes.push(t);
+          decodeTimes.push(t2);
           durations.push(delta);
-          t += delta;
+          t2 += delta;
         }
       }
     }
@@ -222,9 +222,9 @@ function readMp4Video(buffer) {
         }
       }
     }
-    const minComp = Math.min(...decodeTimes.map((t, i) => {
+    const minComp = Math.min(...decodeTimes.map((t2, i) => {
       var _a2;
-      return t + ((_a2 = compOffsets[i]) != null ? _a2 : 0);
+      return t2 + ((_a2 = compOffsets[i]) != null ? _a2 : 0);
     }));
     const samples = [];
     for (let i = 0; i < sampleCount; i++) {
@@ -480,12 +480,108 @@ var FrameCache = class {
   }
 };
 
-// src/view.ts
-var MODE_LABELS = {
-  side: "\u4E26\u3079\u308B",
-  wipe: "\u6BD4\u8F03",
-  blink: "\u5207\u308A\u66FF\u3048"
+// src/i18n.ts
+var STRINGS = {
+  en: {
+    modeSide: "Side by side",
+    modeWipe: "Compare",
+    modeBlink: "Switch",
+    swap: "\u21C4 Swap",
+    swapTitle: "Swap a and b (clicking the picture also swaps them)",
+    showing: "Showing: ",
+    zoomOut: "Zoom out",
+    zoomLevel: "Current zoom",
+    zoomIn: "Zoom in",
+    zoomReset: "Reset to 100%",
+    zoomResetTitle: "Return the zoom and position to 100% (double-clicking the picture also resets them)",
+    memo: "Note",
+    memoTitle: "Add a note line below the block, with the number of the current frame",
+    stageTitle: "Mouse wheel: scroll the note    Ctrl + mouse wheel: zoom in and out",
+    play: "\u25B6 Play",
+    pause: "\u275A\u275A Pause",
+    prev: "\u25C0 Previous frame",
+    prevTitle: "\u2190 (Shift for 10 frames)",
+    next: "Next frame \u25B6",
+    nextTitle: "\u2192 (Shift for 10 frames)",
+    unsupported: (label, path2) => `${label}: ${path2} is not a supported format. Use PNG, JPG, WebP, mp4, or webm.`,
+    loadFailed: (label, path2) => `${label}: Could not load ${path2}. Check the path and the file format.`,
+    missingA: "a: Enter the path of a file.",
+    missingB: "b: Enter the path of a file.",
+    badMode: (value) => `mode: ${value} is not valid. Use side, wipe, or blink.`,
+    badFps: (value) => `fps: ${value} must be a number (frames per second).`,
+    badStart: (value) => `start: ${value} must be an integer.`,
+    badCache: (value) => `cache: ${value} is not valid. Use on or off.`,
+    jumpTitle: "Jump to this frame",
+    noticeNoNote: "Could not find the note to write the note line in.",
+    noticeNoBlockEnd: "Could not find the position of the media-compare block, so the note line was not added.",
+    noticeNoBlockAbove: "Could not find a media-compare block above this line.",
+    noticeImageOnly: "This block shows images, so there are no frames to move to.",
+    memoOpen: " (",
+    memoClose: "):",
+    memoEnd: ":"
+  },
+  ja: {
+    modeSide: "\u4E26\u3079\u308B",
+    modeWipe: "\u6BD4\u8F03",
+    modeBlink: "\u5207\u308A\u66FF\u3048",
+    swap: "\u21C4 \u5165\u308C\u66FF\u3048\u308B",
+    swapTitle: "a \u3068 b \u3092\u5165\u308C\u66FF\u3048\u308B\uFF08\u7D75\u3092\u62BC\u3057\u3066\u3082\u5165\u308C\u66FF\u308F\u308B\uFF09",
+    showing: "\u8868\u793A\u4E2D\uFF1A",
+    zoomOut: "\u7E2E\u5C0F",
+    zoomLevel: "\u3044\u307E\u306E\u500D\u7387",
+    zoomIn: "\u62E1\u5927",
+    zoomReset: "100%\u306B\u623B\u3059",
+    zoomResetTitle: "\u62E1\u5927\u30FB\u7E2E\u5C0F\u3068\u4F4D\u7F6E\u3092 100% \u306B\u623B\u3059\uFF08\u7D75\u3092\u30C0\u30D6\u30EB\u30AF\u30EA\u30C3\u30AF\u3067\u3082\u623B\u308B\uFF09",
+    memo: "\u30E1\u30E2",
+    memoTitle: "\u6B62\u3081\u305F\u30B3\u30DE\u306E\u756A\u53F7\u3064\u304D\u3067\u3001\u30D6\u30ED\u30C3\u30AF\u306E\u4E0B\u306B\u30E1\u30E2\u306E\u884C\u3092\u8DB3\u3059",
+    stageTitle: "\u30DB\u30A4\u30FC\u30EB\uFF1A\u30DA\u30FC\u30B8\u3092\u30B9\u30AF\u30ED\u30FC\u30EB\u3000Ctrl\uFF0B\u30DB\u30A4\u30FC\u30EB\uFF1A\u62E1\u5927\u30FB\u7E2E\u5C0F",
+    play: "\u25B6 \u518D\u751F",
+    pause: "\u275A\u275A \u505C\u6B62",
+    prev: "\u25C0 \u524D\u306E\u30B3\u30DE",
+    prevTitle: "\u2190\uFF08Shift \u3067 10 \u30B3\u30DE\uFF09",
+    next: "\u6B21\u306E\u30B3\u30DE \u25B6",
+    nextTitle: "\u2192\uFF08Shift \u3067 10 \u30B3\u30DE\uFF09",
+    unsupported: (label, path2) => `${label}: ${path2} \u306F\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044\u5F62\u5F0F\u3067\u3059\u3002PNG\u30FBJPG\u30FBWebP\u30FBmp4\u30FBwebm \u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\u3002`,
+    loadFailed: (label, path2) => `${label}: ${path2} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30D1\u30B9\u3068\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u5F0F\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002`,
+    missingA: "a: \u306B\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u3092\u66F8\u3044\u3066\u304F\u3060\u3055\u3044\u3002",
+    missingB: "b: \u306B\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u3092\u66F8\u3044\u3066\u304F\u3060\u3055\u3044\u3002",
+    badMode: (value) => `mode: ${value} \u306F\u4F7F\u3048\u307E\u305B\u3093\u3002side\u30FBwipe\u30FBblink \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+    badFps: (value) => `fps: ${value} \u306F\u6570\u5024\uFF081 \u79D2\u3042\u305F\u308A\u306E\u30B3\u30DE\u6570\uFF09\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+    badStart: (value) => `start: ${value} \u306F\u6574\u6570\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+    badCache: (value) => `cache: ${value} \u306F\u4F7F\u3048\u307E\u305B\u3093\u3002on \u304B off \u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+    jumpTitle: "\u3053\u306E\u30B3\u30DE\u3078\u79FB\u52D5",
+    noticeNoNote: "\u30E1\u30E2\u3092\u66F8\u304F\u30CE\u30FC\u30C8\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002",
+    noticeNoBlockEnd: "media-compare \u306E\u30D6\u30ED\u30C3\u30AF\u306E\u4F4D\u7F6E\u304C\u898B\u3064\u304B\u3089\u305A\u3001\u30E1\u30E2\u3092\u8DB3\u305B\u307E\u305B\u3093\u3067\u3057\u305F\u3002",
+    noticeNoBlockAbove: "\u4E0A\u306B\u3042\u308B media-compare \u306E\u30D6\u30ED\u30C3\u30AF\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002",
+    noticeImageOnly: "\u3053\u306E\u30D6\u30ED\u30C3\u30AF\u306F\u7D75\u306A\u306E\u3067\u3001\u30B3\u30DE\u306E\u79FB\u52D5\u306F\u3042\u308A\u307E\u305B\u3093\u3002",
+    memoOpen: "\uFF08",
+    memoClose: "\uFF09\uFF1A",
+    memoEnd: "\uFF1A"
+  }
 };
+function lang() {
+  var _a;
+  let locale = "";
+  try {
+    const moment = typeof window !== "undefined" ? window.moment : void 0;
+    if (typeof (moment == null ? void 0 : moment.locale) === "function") locale = (_a = moment.locale()) != null ? _a : "";
+  } catch (e) {
+    locale = "";
+  }
+  if (!locale && typeof activeDocument !== "undefined") locale = activeDocument.documentElement.lang;
+  return locale && locale.startsWith("ja") ? "ja" : "en";
+}
+function t(key) {
+  return STRINGS[lang()][key];
+}
+
+// src/view.ts
+function modeLabel(mode) {
+  if (mode === "side") return t("modeSide");
+  if (mode === "wipe") return t("modeWipe");
+  return t("modeBlink");
+}
+var MODES = ["side", "wipe", "blink"];
 var MIN_SCALE = 0.1;
 var MAX_SCALE = 12;
 var CompareView = class extends import_obsidian2.MarkdownRenderChild {
@@ -566,8 +662,8 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     root.setAttribute("aria-label", "Media Compare");
     const toolbar = root.createDiv({ cls: "rc-toolbar" });
     const modes = toolbar.createDiv({ cls: "rc-modes" });
-    Object.keys(MODE_LABELS).forEach((mode) => {
-      const button = modes.createEl("button", { cls: "rc-button", text: MODE_LABELS[mode] });
+    MODES.forEach((mode) => {
+      const button = modes.createEl("button", { cls: "rc-button", text: modeLabel(mode) });
       button.type = "button";
       button.addEventListener("click", (event) => {
         event.preventDefault();
@@ -578,9 +674,9 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     });
     const blinkGroup = toolbar.createDiv({ cls: "rc-blink-group" });
     this.blinkLabel = blinkGroup.createSpan({ cls: "rc-blink-label" });
-    const blinkButton = blinkGroup.createEl("button", { cls: "rc-button rc-blink-button", text: "\u21C4 \u5165\u308C\u66FF\u3048\u308B" });
+    const blinkButton = blinkGroup.createEl("button", { cls: "rc-button rc-blink-button", text: t("swap") });
     blinkButton.type = "button";
-    blinkButton.title = "a \u3068 b \u3092\u5165\u308C\u66FF\u3048\u308B\uFF08\u7D75\u3092\u62BC\u3057\u3066\u3082\u5165\u308C\u66FF\u308F\u308B\uFF09";
+    blinkButton.title = t("swapTitle");
     blinkButton.addEventListener("click", (event) => {
       event.preventDefault();
       this.toggleBlink();
@@ -591,28 +687,28 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     spacer.setAttribute("aria-hidden", "true");
     const zoomOut = toolbar.createEl("button", { cls: "rc-button", text: "\u2212" });
     zoomOut.type = "button";
-    zoomOut.title = "\u7E2E\u5C0F";
+    zoomOut.title = t("zoomOut");
     zoomOut.addEventListener("click", () => this.zoomBy(1 / 1.25));
     const zoomLevel = toolbar.createSpan({ cls: "rc-zoom", text: "100%" });
-    zoomLevel.title = "\u3044\u307E\u306E\u500D\u7387";
+    zoomLevel.title = t("zoomLevel");
     const zoomIn = toolbar.createEl("button", { cls: "rc-button", text: "\uFF0B" });
     zoomIn.type = "button";
-    zoomIn.title = "\u62E1\u5927";
+    zoomIn.title = t("zoomIn");
     zoomIn.addEventListener("click", () => this.zoomBy(1.25));
-    const zoomReset = toolbar.createEl("button", { cls: "rc-button rc-zoom-reset", text: "100%\u306B\u623B\u3059" });
+    const zoomReset = toolbar.createEl("button", { cls: "rc-button rc-zoom-reset", text: t("zoomReset") });
     zoomReset.type = "button";
-    zoomReset.title = "\u62E1\u5927\u30FB\u7E2E\u5C0F\u3068\u4F4D\u7F6E\u3092 100% \u306B\u623B\u3059\uFF08\u7D75\u3092\u30C0\u30D6\u30EB\u30AF\u30EA\u30C3\u30AF\u3067\u3082\u623B\u308B\uFF09";
+    zoomReset.title = t("zoomResetTitle");
     zoomReset.addEventListener("click", () => this.resetZoom());
-    const memo = toolbar.createEl("button", { cls: "rc-button rc-memo", text: "\u30E1\u30E2" });
+    const memo = toolbar.createEl("button", { cls: "rc-button rc-memo", text: t("memo") });
     memo.type = "button";
-    memo.title = "\u6B62\u3081\u305F\u30B3\u30DE\u306E\u756A\u53F7\u3064\u304D\u3067\u3001\u30D6\u30ED\u30C3\u30AF\u306E\u4E0B\u306B\u30E1\u30E2\u306E\u884C\u3092\u8DB3\u3059";
+    memo.title = t("memoTitle");
     memo.addEventListener("click", (event) => {
       event.preventDefault();
       this.pause();
       this.options.onMemo(this.hasVideo ? this.frame : null, this.memoLabel());
     });
     this.stage = root.createDiv({ cls: "rc-stage" });
-    this.stage.title = "\u30DB\u30A4\u30FC\u30EB\uFF1A\u30DA\u30FC\u30B8\u3092\u30B9\u30AF\u30ED\u30FC\u30EB\u3000Ctrl\uFF0B\u30DB\u30A4\u30FC\u30EB\uFF1A\u62E1\u5927\u30FB\u7E2E\u5C0F";
+    this.stage.title = t("stageTitle");
     this.canvas = this.stage.createDiv({ cls: "rc-canvas" });
     this.sides = [
       this.createSide("a", this.spec.labelA, this.options.a),
@@ -623,19 +719,19 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     this.status = root.createDiv({ cls: "rc-status" });
     this.status.hide();
     this.controls = root.createDiv({ cls: "rc-controls" });
-    this.playButton = this.controls.createEl("button", { cls: "rc-button", text: "\u25B6 \u518D\u751F" });
+    this.playButton = this.controls.createEl("button", { cls: "rc-button", text: t("play") });
     this.playButton.type = "button";
     this.playButton.addEventListener("click", () => {
       this.togglePlay();
       root.focus({ preventScroll: true });
     });
-    const prev = this.controls.createEl("button", { cls: "rc-button", text: "\u25C0 \u524D\u306E\u30B3\u30DE" });
+    const prev = this.controls.createEl("button", { cls: "rc-button", text: t("prev") });
     prev.type = "button";
-    prev.title = "\u2190\uFF08Shift \u3067 10 \u30B3\u30DE\uFF09";
+    prev.title = t("prevTitle");
     prev.addEventListener("click", (event) => this.step(event.shiftKey ? -10 : -1));
-    const next = this.controls.createEl("button", { cls: "rc-button", text: "\u6B21\u306E\u30B3\u30DE \u25B6" });
+    const next = this.controls.createEl("button", { cls: "rc-button", text: t("next") });
     next.type = "button";
-    next.title = "\u2192\uFF08Shift \u3067 10 \u30B3\u30DE\uFF09";
+    next.title = t("nextTitle");
     next.addEventListener("click", (event) => this.step(event.shiftKey ? 10 : 1));
     this.slider = this.controls.createEl("input", { cls: "rc-slider" });
     this.slider.type = "range";
@@ -732,7 +828,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     }
     if (source.kind === "unsupported") {
       side.failed = true;
-      this.showError(`${label}: ${source.display} \u306F\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044\u5F62\u5F0F\u3067\u3059\u3002PNG\u30FBJPG\u30FBWebP\u30FBmp4\u30FBwebm \u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\u3002`);
+      this.showError(t("unsupported")(label, source.display));
     } else if (source.url) {
       el.src = source.url;
     } else if (source.fallback) {
@@ -744,7 +840,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
         if (!url || this.destroyed) {
           if (!this.destroyed) {
             side.failed = true;
-            this.showError(`${label}: ${source.display} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30D1\u30B9\u3068\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u5F0F\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002`);
+            this.showError(t("loadFailed")(label, source.display));
           }
           return;
         }
@@ -753,7 +849,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
       }).catch(() => {
         if (this.destroyed) return;
         side.failed = true;
-        this.showError(`${label}: ${source.display} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30D1\u30B9\u3068\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u5F0F\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002`);
+        this.showError(t("loadFailed")(label, source.display));
       });
     }
     return side;
@@ -773,7 +869,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
       }
     }
     side.failed = true;
-    this.showError(`${side.label}: ${side.source.display} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30D1\u30B9\u3068\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u5F0F\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002`);
+    this.showError(t("loadFailed")(side.label, side.source.display));
   }
   showError(message) {
     this.status.show();
@@ -866,7 +962,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
   applyBlink() {
     this.stage.dataset.blink = this.blinkSide;
     const side = this.sides.find((s) => s.key === this.blinkSide);
-    this.blinkLabel.setText(this.mode === "blink" && side ? `\u8868\u793A\u4E2D\uFF1A${side.label}` : "");
+    this.blinkLabel.setText(this.mode === "blink" && side ? `${t("showing")}${side.label}` : "");
   }
   toggleBlink() {
     this.blinkSide = this.blinkSide === "a" ? "b" : "a";
@@ -895,7 +991,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     this.playing = true;
     this.scrubbed = false;
     this.hideOverlays();
-    this.playButton.setText("\u275A\u275A \u505C\u6B62");
+    this.playButton.setText(t("pause"));
     for (const video of this.videos()) {
       video.muted = true;
       if (video !== master) video.currentTime = master.currentTime;
@@ -910,7 +1006,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
       return;
     }
     this.playing = false;
-    if (this.playButton) this.playButton.setText("\u25B6 \u518D\u751F");
+    if (this.playButton) this.playButton.setText(t("play"));
     if (this.syncTimer !== null) {
       window.clearInterval(this.syncTimer);
       this.syncTimer = null;
@@ -1141,7 +1237,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
 };
 
 // src/parse.ts
-var MODES = ["side", "wipe", "blink"];
+var MODES2 = ["side", "wipe", "blink"];
 function stripComment(value) {
   const match = value.match(/\s+#/);
   if (match && match.index !== void 0) return value.slice(0, match.index).trim();
@@ -1171,34 +1267,34 @@ function parseSpec(source) {
   const errors = [];
   const a = (_a = values.get("a")) != null ? _a : "";
   const b = (_b = values.get("b")) != null ? _b : "";
-  if (!a) errors.push("a: \u306B\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u3092\u66F8\u3044\u3066\u304F\u3060\u3055\u3044\u3002");
-  if (!b) errors.push("b: \u306B\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u3092\u66F8\u3044\u3066\u304F\u3060\u3055\u3044\u3002");
+  if (!a) errors.push(t("missingA"));
+  if (!b) errors.push(t("missingB"));
   let mode = "side";
   const modeValue = ((_c = values.get("mode")) != null ? _c : "").toLowerCase();
   if (modeValue) {
-    if (MODES.includes(modeValue)) mode = modeValue;
-    else errors.push(`mode: ${modeValue} \u306F\u4F7F\u3048\u307E\u305B\u3093\u3002side\u30FBwipe\u30FBblink \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`);
+    if (MODES2.includes(modeValue)) mode = modeValue;
+    else errors.push(t("badMode")(modeValue));
   }
   let fps = 24;
   const fpsValue = values.get("fps");
   if (fpsValue) {
     const parsed = Number(fpsValue);
     if (Number.isFinite(parsed) && parsed > 0 && parsed <= 1e3) fps = parsed;
-    else errors.push(`fps: ${fpsValue} \u306F\u6570\u5024\uFF081 \u79D2\u3042\u305F\u308A\u306E\u30B3\u30DE\u6570\uFF09\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`);
+    else errors.push(t("badFps")(fpsValue));
   }
   let start = 1;
   const startValue = values.get("start");
   if (startValue) {
     const parsed = Number(startValue);
     if (Number.isInteger(parsed)) start = parsed;
-    else errors.push(`start: ${startValue} \u306F\u6574\u6570\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`);
+    else errors.push(t("badStart")(startValue));
   }
   let cache = true;
   const cacheValue = ((_d = values.get("cache")) != null ? _d : "").toLowerCase();
   if (cacheValue) {
     if (["on", "true", "yes"].includes(cacheValue)) cache = true;
     else if (["off", "false", "no"].includes(cacheValue)) cache = false;
-    else errors.push(`cache: ${cacheValue} \u306F\u4F7F\u3048\u307E\u305B\u3093\u3002on \u304B off \u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`);
+    else errors.push(t("badCache")(cacheValue));
   }
   let labelA = "A";
   let labelB = "B";
@@ -1234,9 +1330,12 @@ function mediaKind(path2) {
   if (VIDEO_EXT.has(ext)) return "video";
   return "unsupported";
 }
-var MEMO_LINE = /^\s*[-*+]\s+F(-?\d+)(?:（[^）]*）|\([^)]*\))?\s*[：:]/;
+var MEMO_LINE = /^\s*[-*+]\s+F(-?\d+)(?:\s*(?:（[^）]*）|\([^)]*\)))?\s*[：:]/;
 function memoLine(frame, label) {
-  return label ? `- F${frame}\uFF08${label}\uFF09\uFF1A` : `- F${frame}\uFF1A`;
+  return label ? `- F${frame}${t("memoOpen")}${label}${t("memoClose")}` : `- F${frame}${t("memoEnd")}`;
+}
+function imageMemoLine(label) {
+  return label ? `- ${t("memoOpen").trim()}${label}${t("memoClose")}` : `- ${t("memoEnd").trim()}`;
 }
 function memoInsertLine(lines, blockEndLine) {
   let index = blockEndLine + 1;
@@ -1301,7 +1400,7 @@ var FrameWidget = class extends import_view.WidgetType {
     span.className = "rc-memo-frame";
     span.dataset.frame = this.frame;
     span.textContent = this.text;
-    span.title = "\u3053\u306E\u30B3\u30DE\u3078\u79FB\u52D5";
+    span.title = t("jumpTitle");
     return span;
   }
   ignoreEvent() {
@@ -1500,10 +1599,10 @@ ${source.trim()}`;
   async insertMemo(sourcePath, blockEnd, blockSource, frame, label) {
     const file = this.app.vault.getAbstractFileByPath(sourcePath);
     if (!(file instanceof import_obsidian3.TFile)) {
-      new import_obsidian3.Notice("\u30E1\u30E2\u3092\u66F8\u304F\u30CE\u30FC\u30C8\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002");
+      new import_obsidian3.Notice(t("noticeNoNote"));
       return;
     }
-    const text = frame === null ? label ? `- \uFF08${label}\uFF09\uFF1A` : "- \uFF1A" : memoLine(frame, label);
+    const text = frame === null ? imageMemoLine(label) : memoLine(frame, label);
     let insertAt = -1;
     const markdownView = this.app.workspace.getLeavesOfType("markdown").map((leaf) => leaf.view).find((v) => {
       var _a;
@@ -1523,7 +1622,7 @@ ${source.trim()}`;
       return lines.join(eol);
     });
     if (insertAt < 0) {
-      new import_obsidian3.Notice("media-compare \u306E\u30D6\u30ED\u30C3\u30AF\u306E\u4F4D\u7F6E\u304C\u898B\u3064\u304B\u3089\u305A\u3001\u30E1\u30E2\u3092\u8DB3\u305B\u307E\u305B\u3093\u3067\u3057\u305F\u3002");
+      new import_obsidian3.Notice(t("noticeNoBlockEnd"));
       return;
     }
     if (markdownView) {
@@ -1557,7 +1656,7 @@ ${source.trim()}`;
       span.className = "rc-memo-frame";
       span.dataset.frame = match[3];
       span.textContent = match[2];
-      span.title = "\u3053\u306E\u30B3\u30DE\u3078\u79FB\u52D5";
+      span.title = t("jumpTitle");
       const after = first.textContent.slice(match[0].length);
       const parent = first.parentNode;
       if (!parent) continue;
@@ -1583,11 +1682,11 @@ ${source.trim()}`;
       best = sameDoc.length === 1 ? sameDoc[0] : null;
     }
     if (!best) {
-      new import_obsidian3.Notice("\u4E0A\u306B\u3042\u308B media-compare \u306E\u30D6\u30ED\u30C3\u30AF\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002");
+      new import_obsidian3.Notice(t("noticeNoBlockAbove"));
       return;
     }
     if (!best.view.hasVideo) {
-      new import_obsidian3.Notice("\u3053\u306E\u30D6\u30ED\u30C3\u30AF\u306F\u7D75\u306A\u306E\u3067\u3001\u30B3\u30DE\u306E\u79FB\u52D5\u306F\u3042\u308A\u307E\u305B\u3093\u3002");
+      new import_obsidian3.Notice(t("noticeImageOnly"));
       return;
     }
     best.view.pause();

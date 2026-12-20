@@ -4,6 +4,8 @@
  * Released under the MIT License. See LICENSE.
  */
 
+import { t } from "./i18n";
+
 export type CompareMode = "side" | "wipe" | "blink";
 
 export interface CompareSpec {
@@ -53,14 +55,14 @@ export function parseSpec(source: string): CompareSpec {
   const errors: string[] = [];
   const a = values.get("a") ?? "";
   const b = values.get("b") ?? "";
-  if (!a) errors.push("a: にファイルのパスを書いてください。");
-  if (!b) errors.push("b: にファイルのパスを書いてください。");
+  if (!a) errors.push(t("missingA"));
+  if (!b) errors.push(t("missingB"));
 
   let mode: CompareMode = "side";
   const modeValue = (values.get("mode") ?? "").toLowerCase();
   if (modeValue) {
     if ((MODES as string[]).includes(modeValue)) mode = modeValue as CompareMode;
-    else errors.push(`mode: ${modeValue} は使えません。side・wipe・blink のどれかにしてください。`);
+    else errors.push(t("badMode")(modeValue));
   }
 
   let fps = 24;
@@ -68,7 +70,7 @@ export function parseSpec(source: string): CompareSpec {
   if (fpsValue) {
     const parsed = Number(fpsValue);
     if (Number.isFinite(parsed) && parsed > 0 && parsed <= 1000) fps = parsed;
-    else errors.push(`fps: ${fpsValue} は数値（1 秒あたりのコマ数）にしてください。`);
+    else errors.push(t("badFps")(fpsValue));
   }
 
   let start = 1;
@@ -76,7 +78,7 @@ export function parseSpec(source: string): CompareSpec {
   if (startValue) {
     const parsed = Number(startValue);
     if (Number.isInteger(parsed)) start = parsed;
-    else errors.push(`start: ${startValue} は整数にしてください。`);
+    else errors.push(t("badStart")(startValue));
   }
 
   let cache = true;
@@ -84,7 +86,7 @@ export function parseSpec(source: string): CompareSpec {
   if (cacheValue) {
     if (["on", "true", "yes"].includes(cacheValue)) cache = true;
     else if (["off", "false", "no"].includes(cacheValue)) cache = false;
-    else errors.push(`cache: ${cacheValue} は使えません。on か off にしてください。`);
+    else errors.push(t("badCache")(cacheValue));
   }
 
   let labelA = "A";
@@ -129,10 +131,15 @@ export function mediaKind(path: string): MediaKind {
 }
 
 /** Lines such as "- F235（v02）：memo" written by the memo button. */
-export const MEMO_LINE = /^\s*[-*+]\s+F(-?\d+)(?:（[^）]*）|\([^)]*\))?\s*[：:]/;
+export const MEMO_LINE = /^\s*[-*+]\s+F(-?\d+)(?:\s*(?:（[^）]*）|\([^)]*\)))?\s*[：:]/;
 
 export function memoLine(frame: number, label: string): string {
-  return label ? `- F${frame}（${label}）：` : `- F${frame}：`;
+  return label ? `- F${frame}${t("memoOpen")}${label}${t("memoClose")}` : `- F${frame}${t("memoEnd")}`;
+}
+
+/** Memo line for a block that shows only images. */
+export function imageMemoLine(label: string): string {
+  return label ? `- ${t("memoOpen").trim()}${label}${t("memoClose")}` : `- ${t("memoEnd").trim()}`;
 }
 
 /**

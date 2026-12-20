@@ -8,6 +8,8 @@ English | [日本語](README.ja.md)
 
 Obsidian plugin that compares two images or videos written in a note. You can place them side by side, compare them with a movable divider, or switch between them. Videos play together and can be stepped one frame at a time. Desktop only, because it reads files outside the vault.
 
+The buttons and messages follow Obsidian's language setting. They appear in Japanese when Obsidian is set to Japanese, and in English otherwise.
+
 ## Install
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/UnagiTechLab/media-compare/releases/latest).
@@ -47,19 +49,21 @@ Supported files: PNG, JPG, WebP, GIF, BMP, and AVIF (images), and MP4 (H.264), M
 
 | Action | Result |
 |---|---|
-| 並べる / 比較 / 切り替え | Switch the comparison mode. |
-| Drag in 比較 | Move the divider left and right. |
-| Click in 切り替え, or ⇄ 入れ替える | Switch between a and b. The label 表示中 shows which one is visible. |
+| Side by side / Compare / Switch | Switch the comparison mode. |
+| Drag in Compare | Move the divider left and right. |
+| Click in Switch, or ⇄ Swap | Switch between a and b. The label "Showing:" shows which one is visible. |
 | Mouse wheel | Scroll the note. |
 | Ctrl + mouse wheel | Zoom in and out, from 10% to 1200%. Both files use the same zoom and position. |
-| 100%に戻す | Return the zoom and position to 100%. |
+| − / + | Zoom out / zoom in. |
+| Reset to 100% | Return the zoom and position to 100%. |
 | Slider | Move to any frame. With `cache: on`, the picture follows each frame while the slider is dragged. |
 | Drag while zoomed | Move the view. Double-click resets the zoom. |
-| ▶ 再生 | Play or pause both videos together. Playback stops at the end of the shorter video. |
+| ▶ Play | Play or pause both videos together. Playback stops at the end of the shorter video. |
+| ◀ Previous frame / Next frame ▶ | Move one frame. With Shift, move 10 frames. |
 | ← → | Move one frame. With Shift, move 10 frames. |
 | Space | Play or pause. |
-| メモ | Add a line such as `- F235（v02）：` below the block, with the cursor at the end of the line. |
-| Click `F235` in a memo line | Jump to that frame. |
+| Note | Add a line such as `- F235 (v02):` below the block, with the cursor at the end of the line. |
+| Click `F235` in a note line | Jump to that frame. |
 
 ## Development
 

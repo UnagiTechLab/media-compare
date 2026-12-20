@@ -16,7 +16,8 @@ import {
 import { existsSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { CompareView, type MediaSource, type ViewState } from "./view";
-import { mediaKind, memoInsertLine, memoLine, parseSpec, MEMO_LINE } from "./parse";
+import { imageMemoLine, mediaKind, memoInsertLine, memoLine, parseSpec, MEMO_LINE } from "./parse";
+import { t } from "./i18n";
 import { classifyPath } from "./paths";
 import { memoEditorExtension } from "./memo-editor";
 
@@ -196,10 +197,10 @@ export default class MediaComparePlugin extends Plugin {
   ): Promise<void> {
     const file = this.app.vault.getAbstractFileByPath(sourcePath);
     if (!(file instanceof TFile)) {
-      new Notice("メモを書くノートが見つかりませんでした。");
+      new Notice(t("noticeNoNote"));
       return;
     }
-    const text = frame === null ? (label ? `- （${label}）：` : "- ：") : memoLine(frame, label);
+    const text = frame === null ? imageMemoLine(label) : memoLine(frame, label);
     let insertAt = -1;
 
     const markdownView = this.app.workspace
@@ -221,7 +222,7 @@ export default class MediaComparePlugin extends Plugin {
     });
 
     if (insertAt < 0) {
-      new Notice("media-compare のブロックの位置が見つからず、メモを足せませんでした。");
+      new Notice(t("noticeNoBlockEnd"));
       return;
     }
 
@@ -256,7 +257,7 @@ export default class MediaComparePlugin extends Plugin {
       span.className = "rc-memo-frame";
       span.dataset.frame = match[3];
       span.textContent = match[2];
-      span.title = "このコマへ移動";
+      span.title = t("jumpTitle");
       const after = first.textContent.slice(match[0].length);
       const parent = first.parentNode;
       if (!parent) continue;
@@ -284,11 +285,11 @@ export default class MediaComparePlugin extends Plugin {
       best = sameDoc.length === 1 ? sameDoc[0] : null;
     }
     if (!best) {
-      new Notice("上にある media-compare のブロックが見つかりませんでした。");
+      new Notice(t("noticeNoBlockAbove"));
       return;
     }
     if (!best.view.hasVideo) {
-      new Notice("このブロックは絵なので、コマの移動はありません。");
+      new Notice(t("noticeImageOnly"));
       return;
     }
     best.view.pause();

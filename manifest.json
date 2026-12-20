@@ -1,7 +1,7 @@
 {
   "id": "media-compare",
   "name": "Media Compare",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.4.0",
   "description": "Compare two images or videos side by side, with a wipe, or by blinking between them. Step through videos frame by frame and add frame-numbered notes.",
   "author": "Maritea",

@@ -8,6 +8,7 @@ import { MarkdownRenderChild } from "obsidian";
 import { clampFrame, frameFromTime, lastFrame, needsResync, timeForFrame } from "./frames";
 import type { CompareMode, CompareSpec, MediaKind } from "./parse";
 import { FrameCache } from "./frame-cache";
+import { t } from "./i18n";
 
 export interface MediaSource {
   url: string;
@@ -31,11 +32,13 @@ interface Side {
   cacheUrl: string | null;
 }
 
-const MODE_LABELS: Record<CompareMode, string> = {
-  side: "並べる",
-  wipe: "比較",
-  blink: "切り替え",
-};
+function modeLabel(mode: CompareMode): string {
+  if (mode === "side") return t("modeSide");
+  if (mode === "wipe") return t("modeWipe");
+  return t("modeBlink");
+}
+
+const MODES: CompareMode[] = ["side", "wipe", "blink"];
 
 const MIN_SCALE = 0.1;
 const MAX_SCALE = 12;
@@ -157,8 +160,8 @@ export class CompareView extends MarkdownRenderChild {
 
     const toolbar = root.createDiv({ cls: "rc-toolbar" });
     const modes = toolbar.createDiv({ cls: "rc-modes" });
-    (Object.keys(MODE_LABELS) as CompareMode[]).forEach((mode) => {
-      const button = modes.createEl("button", { cls: "rc-button", text: MODE_LABELS[mode] });
+    MODES.forEach((mode) => {
+      const button = modes.createEl("button", { cls: "rc-button", text: modeLabel(mode) });
       button.type = "button";
       button.addEventListener("click", (event) => {
         event.preventDefault();
@@ -170,9 +173,9 @@ export class CompareView extends MarkdownRenderChild {
 
     const blinkGroup = toolbar.createDiv({ cls: "rc-blink-group" });
     this.blinkLabel = blinkGroup.createSpan({ cls: "rc-blink-label" });
-    const blinkButton = blinkGroup.createEl("button", { cls: "rc-button rc-blink-button", text: "⇄ 入れ替える" });
+    const blinkButton = blinkGroup.createEl("button", { cls: "rc-button rc-blink-button", text: t("swap") });
     blinkButton.type = "button";
-    blinkButton.title = "a と b を入れ替える（絵を押しても入れ替わる）";
+    blinkButton.title = t("swapTitle");
     blinkButton.addEventListener("click", (event) => {
       event.preventDefault();
       this.toggleBlink();
@@ -186,29 +189,29 @@ export class CompareView extends MarkdownRenderChild {
 
     const zoomOut = toolbar.createEl("button", { cls: "rc-button", text: "−" });
     zoomOut.type = "button";
-    zoomOut.title = "縮小";
+    zoomOut.title = t("zoomOut");
     zoomOut.addEventListener("click", () => this.zoomBy(1 / 1.25));
     const zoomLevel = toolbar.createSpan({ cls: "rc-zoom", text: "100%" });
-    zoomLevel.title = "いまの倍率";
+    zoomLevel.title = t("zoomLevel");
     const zoomIn = toolbar.createEl("button", { cls: "rc-button", text: "＋" });
     zoomIn.type = "button";
-    zoomIn.title = "拡大";
+    zoomIn.title = t("zoomIn");
     zoomIn.addEventListener("click", () => this.zoomBy(1.25));
-    const zoomReset = toolbar.createEl("button", { cls: "rc-button rc-zoom-reset", text: "100%に戻す" });
+    const zoomReset = toolbar.createEl("button", { cls: "rc-button rc-zoom-reset", text: t("zoomReset") });
     zoomReset.type = "button";
-    zoomReset.title = "拡大・縮小と位置を 100% に戻す（絵をダブルクリックでも戻る）";
+    zoomReset.title = t("zoomResetTitle");
     zoomReset.addEventListener("click", () => this.resetZoom());
 
-    const memo = toolbar.createEl("button", { cls: "rc-button rc-memo", text: "メモ" });
+    const memo = toolbar.createEl("button", { cls: "rc-button rc-memo", text: t("memo") });
     memo.type = "button";
-    memo.title = "止めたコマの番号つきで、ブロックの下にメモの行を足す";
+    memo.title = t("memoTitle");
     memo.addEventListener("click", (event) => {
       event.preventDefault();
       this.pause();
       this.options.onMemo(this.hasVideo ? this.frame : null, this.memoLabel());
     });
     this.stage = root.createDiv({ cls: "rc-stage" });
-    this.stage.title = "ホイール：ページをスクロール　Ctrl＋ホイール：拡大・縮小";
+    this.stage.title = t("stageTitle");
     this.canvas = this.stage.createDiv({ cls: "rc-canvas" });
 
     this.sides = [
@@ -223,19 +226,19 @@ export class CompareView extends MarkdownRenderChild {
     this.status.hide();
 
     this.controls = root.createDiv({ cls: "rc-controls" });
-    this.playButton = this.controls.createEl("button", { cls: "rc-button", text: "▶ 再生" });
+    this.playButton = this.controls.createEl("button", { cls: "rc-button", text: t("play") });
     this.playButton.type = "button";
     this.playButton.addEventListener("click", () => {
       this.togglePlay();
       root.focus({ preventScroll: true });
     });
-    const prev = this.controls.createEl("button", { cls: "rc-button", text: "◀ 前のコマ" });
+    const prev = this.controls.createEl("button", { cls: "rc-button", text: t("prev") });
     prev.type = "button";
-    prev.title = "←（Shift で 10 コマ）";
+    prev.title = t("prevTitle");
     prev.addEventListener("click", (event) => this.step(event.shiftKey ? -10 : -1));
-    const next = this.controls.createEl("button", { cls: "rc-button", text: "次のコマ ▶" });
+    const next = this.controls.createEl("button", { cls: "rc-button", text: t("next") });
     next.type = "button";
-    next.title = "→（Shift で 10 コマ）";
+    next.title = t("nextTitle");
     next.addEventListener("click", (event) => this.step(event.shiftKey ? 10 : 1));
     this.slider = this.controls.createEl("input", { cls: "rc-slider" });
     this.slider.type = "range";
@@ -339,7 +342,7 @@ export class CompareView extends MarkdownRenderChild {
 
     if (source.kind === "unsupported") {
       side.failed = true;
-      this.showError(`${label}: ${source.display} は対応していない形式です。PNG・JPG・WebP・mp4・webm を使ってください。`);
+      this.showError(t("unsupported")(label, source.display));
     } else if (source.url) {
       el.src = source.url;
     } else if (source.fallback) {
@@ -352,7 +355,7 @@ export class CompareView extends MarkdownRenderChild {
         if (!url || this.destroyed) {
           if (!this.destroyed) {
             side.failed = true;
-            this.showError(`${label}: ${source.display} を読み込めませんでした。パスとファイルの形式を確かめてください。`);
+            this.showError(t("loadFailed")(label, source.display));
           }
           return;
         }
@@ -361,7 +364,7 @@ export class CompareView extends MarkdownRenderChild {
       }).catch(() => {
         if (this.destroyed) return;
         side.failed = true;
-        this.showError(`${label}: ${source.display} を読み込めませんでした。パスとファイルの形式を確かめてください。`);
+        this.showError(t("loadFailed")(label, source.display));
       });
     }
     return side;
@@ -382,7 +385,7 @@ export class CompareView extends MarkdownRenderChild {
       }
     }
     side.failed = true;
-    this.showError(`${side.label}: ${side.source.display} を読み込めませんでした。パスとファイルの形式を確かめてください。`);
+    this.showError(t("loadFailed")(side.label, side.source.display));
   }
 
   private showError(message: string): void {
@@ -491,7 +494,7 @@ export class CompareView extends MarkdownRenderChild {
   private applyBlink(): void {
     this.stage.dataset.blink = this.blinkSide;
     const side = this.sides.find((s) => s.key === this.blinkSide);
-    this.blinkLabel.setText(this.mode === "blink" && side ? `表示中：${side.label}` : "");
+    this.blinkLabel.setText(this.mode === "blink" && side ? `${t("showing")}${side.label}` : "");
   }
 
   private toggleBlink(): void {
@@ -525,7 +528,7 @@ export class CompareView extends MarkdownRenderChild {
     this.playing = true;
     this.scrubbed = false;
     this.hideOverlays();
-    this.playButton.setText("❚❚ 停止");
+    this.playButton.setText(t("pause"));
     for (const video of this.videos()) {
       video.muted = true;
       if (video !== master) video.currentTime = master.currentTime;
@@ -541,7 +544,7 @@ export class CompareView extends MarkdownRenderChild {
       return;
     }
     this.playing = false;
-    if (this.playButton) this.playButton.setText("▶ 再生");
+    if (this.playButton) this.playButton.setText(t("play"));
     if (this.syncTimer !== null) {
       window.clearInterval(this.syncTimer);
       this.syncTimer = null;
