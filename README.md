@@ -14,9 +14,16 @@ The buttons and messages follow Obsidian's language setting. They appear in Japa
 
 ## Install
 
+**From Community plugins**
+
+1. **Settings → Community plugins → Browse**
+2. Search for **Media Compare** and select **Install**, then **Enable**.
+
+**Manually**
+
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/UnagiTechLab/media-compare/releases/latest).
 2. Put them in `<vault>/.obsidian/plugins/media-compare/`.
-3. Settings → Community plugins: select the reload button next to Installed plugins, then enable Media Compare.
+3. **Settings → Community plugins**: select the reload button next to **Installed plugins**, then enable **Media Compare**.
 
 ## Usage
 

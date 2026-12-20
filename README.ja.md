@@ -16,6 +16,13 @@ Vault の外にあるファイル（`D:\renders\...` など）も、そのまま
 
 ## 入れ方
 
+**コミュニティプラグインから**
+
+1. 「設定」→「コミュニティプラグイン」→「閲覧」を開きます。
+2. 「Media Compare」を探してインストールし、有効にします。
+
+**手動で入れる**
+
 1. [最新のリリース](https://github.com/UnagiTechLab/media-compare/releases/latest)から `main.js`、`manifest.json`、`styles.css` をダウンロードします。
 2. 3 つのファイルを、Vault の中の `.obsidian/plugins/media-compare/` に入れます。`media-compare` フォルダがなければ作ります。
 3. Obsidian の「設定」→「コミュニティプラグイン」を開き、「インストール済みプラグイン」の横にある再読み込みのボタンを押してから、Media Compare をオンにします。

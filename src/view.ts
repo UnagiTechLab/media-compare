@@ -10,6 +10,24 @@ import type { CompareMode, CompareSpec, MediaKind } from "./parse";
 import { FrameCache } from "./frame-cache";
 import { t } from "./i18n";
 
+// Check element types by tag name so the check also works for elements in pop-out windows,
+// including on Obsidian versions older than 1.16.0.
+function isVideoElement(el: Element): el is HTMLVideoElement {
+  return el.tagName === "VIDEO";
+}
+
+function isElementNode(node: Node): node is Element {
+  return node.nodeType === 1;
+}
+
+function isHtmlElement(node: Node): node is HTMLElement {
+  return node.nodeType === 1 && (node as Element).namespaceURI === "http://www.w3.org/1999/xhtml";
+}
+
+function isInputElement(node: Node): node is HTMLInputElement {
+  return node.nodeType === 1 && (node as Element).tagName === "INPUT";
+}
+
 export interface MediaSource {
   url: string;
   kind: MediaKind;
@@ -139,7 +157,7 @@ export class CompareView extends MarkdownRenderChild {
     this.pause();
     if (this.syncTimer !== null) window.clearInterval(this.syncTimer);
     for (const side of this.sides) {
-      if (side.el.instanceOf(HTMLVideoElement)) {
+      if (isVideoElement(side.el)) {
         side.el.pause();
         side.el.removeAttribute("src");
         side.el.load();
@@ -304,7 +322,7 @@ export class CompareView extends MarkdownRenderChild {
     const fail = () => void this.handleLoadError(side);
     el.addEventListener("error", fail);
 
-    if (el.instanceOf(HTMLVideoElement)) {
+    if (isVideoElement(el)) {
       const video = el;
       if (this.spec.cache) {
         video.addEventListener("loadeddata", () => this.startCache(side, video), { once: true });
@@ -414,11 +432,11 @@ export class CompareView extends MarkdownRenderChild {
 
   private videoOf(key: "a" | "b"): HTMLVideoElement | null {
     const side = this.sides.find((s) => s.key === key);
-    return side && side.el.instanceOf(HTMLVideoElement) ? side.el : null;
+    return side && isVideoElement(side.el) ? side.el : null;
   }
 
   private videos(): HTMLVideoElement[] {
-    return this.sides.map((s) => s.el).filter((el): el is HTMLVideoElement => el.instanceOf(HTMLVideoElement));
+    return this.sides.map((s) => s.el).filter((el): el is HTMLVideoElement => isVideoElement(el));
   }
 
   /** The video that drives playback: a when it is a video, otherwise b. */
@@ -723,7 +741,7 @@ export class CompareView extends MarkdownRenderChild {
         const factor = Math.exp(-delta * 0.0015);
         // Zoom relative to the canvas of the side under the pointer.
         const target =
-          (event.target as Node | null)?.instanceOf(HTMLElement)
+          !!event.target && isHtmlElement(event.target as Node)
             ? (event.target as HTMLElement).closest<HTMLElement>(".rc-side")
             : null;
         const base = this.mode === "side" && target ? target.getBoundingClientRect() : rect;
@@ -738,7 +756,7 @@ export class CompareView extends MarkdownRenderChild {
       if (event.button !== 0) return;
       this.containerEl.focus({ preventScroll: true });
       const targetNode = event.target as Node | null;
-      const onDivider = !!targetNode?.instanceOf(Element) && targetNode.closest(".rc-divider") !== null;
+      const onDivider = !!targetNode && isElementNode(targetNode) && targetNode.closest(".rc-divider") !== null;
       let kind: "pan" | "wipe" = "pan";
       if (this.mode === "wipe" && (onDivider || this.scale <= 1)) kind = "wipe";
       if (kind === "pan" && this.scale <= 1 && this.mode !== "blink") return;
@@ -781,7 +799,7 @@ export class CompareView extends MarkdownRenderChild {
   private bindKeys(): void {
     this.containerEl.addEventListener("keydown", (event) => {
       const keyTarget = event.target as Node | null;
-      if (keyTarget?.instanceOf(HTMLInputElement) && keyTarget.type === "range" && !event.shiftKey) {
+      if (keyTarget && isInputElement(keyTarget) && keyTarget.type === "range" && !event.shiftKey) {
         // The slider handles its own arrow keys.
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           event.stopPropagation();

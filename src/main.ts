@@ -63,8 +63,8 @@ export default class MediaComparePlugin extends Plugin {
     const onClick = (event: MouseEvent) => {
       const target = event.target;
       const node = target as Node | null;
-      if (!node?.instanceOf(Element)) return;
-      const hit = node.closest<HTMLElement>(".rc-memo-frame");
+      if (!node || node.nodeType !== 1) return;
+      const hit = (node as Element).closest<HTMLElement>(".rc-memo-frame");
       if (!hit) return;
       event.preventDefault();
       event.stopPropagation();

@@ -576,6 +576,18 @@ function t(key) {
 }
 
 // src/view.ts
+function isVideoElement(el) {
+  return el.tagName === "VIDEO";
+}
+function isElementNode(node) {
+  return node.nodeType === 1;
+}
+function isHtmlElement(node) {
+  return node.nodeType === 1 && node.namespaceURI === "http://www.w3.org/1999/xhtml";
+}
+function isInputElement(node) {
+  return node.nodeType === 1 && node.tagName === "INPUT";
+}
 function modeLabel(mode) {
   if (mode === "side") return t("modeSide");
   if (mode === "wipe") return t("modeWipe");
@@ -643,7 +655,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     this.pause();
     if (this.syncTimer !== null) window.clearInterval(this.syncTimer);
     for (const side of this.sides) {
-      if (side.el.instanceOf(HTMLVideoElement)) {
+      if (isVideoElement(side.el)) {
         side.el.pause();
         side.el.removeAttribute("src");
         side.el.load();
@@ -791,7 +803,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     }
     const fail = () => void this.handleLoadError(side);
     el.addEventListener("error", fail);
-    if (el.instanceOf(HTMLVideoElement)) {
+    if (isVideoElement(el)) {
       const video = el;
       if (this.spec.cache) {
         video.addEventListener("loadeddata", () => this.startCache(side, video), { once: true });
@@ -894,10 +906,10 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
   }
   videoOf(key) {
     const side = this.sides.find((s) => s.key === key);
-    return side && side.el.instanceOf(HTMLVideoElement) ? side.el : null;
+    return side && isVideoElement(side.el) ? side.el : null;
   }
   videos() {
-    return this.sides.map((s) => s.el).filter((el) => el.instanceOf(HTMLVideoElement));
+    return this.sides.map((s) => s.el).filter((el) => isVideoElement(el));
   }
   /** The video that drives playback: a when it is a video, otherwise b. */
   master() {
@@ -1152,14 +1164,13 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
     this.stage.addEventListener(
       "wheel",
       (event) => {
-        var _a;
         if (!event.ctrlKey) return;
         event.preventDefault();
         event.stopPropagation();
         const rect = this.canvas.getBoundingClientRect();
         const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
         const factor = Math.exp(-delta * 15e-4);
-        const target = ((_a = event.target) == null ? void 0 : _a.instanceOf(HTMLElement)) ? event.target.closest(".rc-side") : null;
+        const target = !!event.target && isHtmlElement(event.target) ? event.target.closest(".rc-side") : null;
         const base = this.mode === "side" && target ? target.getBoundingClientRect() : rect;
         this.zoomBy(factor, event.clientX - base.left, event.clientY - base.top);
       },
@@ -1170,7 +1181,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
       if (event.button !== 0) return;
       this.containerEl.focus({ preventScroll: true });
       const targetNode = event.target;
-      const onDivider = !!(targetNode == null ? void 0 : targetNode.instanceOf(Element)) && targetNode.closest(".rc-divider") !== null;
+      const onDivider = !!targetNode && isElementNode(targetNode) && targetNode.closest(".rc-divider") !== null;
       let kind = "pan";
       if (this.mode === "wipe" && (onDivider || this.scale <= 1)) kind = "wipe";
       if (kind === "pan" && this.scale <= 1 && this.mode !== "blink") return;
@@ -1209,7 +1220,7 @@ var CompareView = class extends import_obsidian2.MarkdownRenderChild {
   bindKeys() {
     this.containerEl.addEventListener("keydown", (event) => {
       const keyTarget = event.target;
-      if ((keyTarget == null ? void 0 : keyTarget.instanceOf(HTMLInputElement)) && keyTarget.type === "range" && !event.shiftKey) {
+      if (keyTarget && isInputElement(keyTarget) && keyTarget.type === "range" && !event.shiftKey) {
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           event.stopPropagation();
           return;
@@ -1481,7 +1492,7 @@ var MediaComparePlugin = class extends import_obsidian3.Plugin {
     const onClick = (event) => {
       const target = event.target;
       const node = target;
-      if (!(node == null ? void 0 : node.instanceOf(Element))) return;
+      if (!node || node.nodeType !== 1) return;
       const hit = node.closest(".rc-memo-frame");
       if (!hit) return;
       event.preventDefault();
