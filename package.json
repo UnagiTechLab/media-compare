@@ -1,0 +1,20 @@
+{
+  "name": "media-compare",
+  "version": "1.0.0",
+  "description": "Compare two images or videos side by side, with a wipe, or by blinking between them.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "node esbuild.config.mjs test && node test/check.cjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@codemirror/state": "^6.5.0",
+    "@codemirror/view": "^6.38.1",
+    "@types/node": "^22.10.0",
+    "esbuild": "0.25.0",
+    "obsidian": "latest",
+    "typescript": "5.7.2"
+  }
+}
