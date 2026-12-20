@@ -10,6 +10,8 @@ Obsidian plugin that compares two images or videos written in a note. You can pl
 
 The buttons and messages follow Obsidian's language setting. They appear in Japanese when Obsidian is set to Japanese, and in English otherwise.
 
+![Comparing two videos side by side, with a divider, and by switching between them, then stepping through frames and switching between Take A and Take B](images/demo.gif)
+
 ## Install
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/UnagiTechLab/media-compare/releases/latest).
@@ -64,6 +66,24 @@ Supported files: PNG, JPG, WebP, GIF, BMP, and AVIF (images), and MP4 (H.264), M
 | Space | Play or pause. |
 | Note | Add a line such as `- F235 (v02):` below the block, with the cursor at the end of the line. |
 | Click `F235` in a note line | Jump to that frame. |
+
+## Screenshots
+
+**Side by side** shows the two images next to each other.
+
+![Two images side by side](images/side-by-side.png)
+
+**Compare** overlays the two images. Drag the divider left and right to move the boundary.
+
+![Two images compared with a divider](images/compare.png)
+
+**Switch** shows one of the two images at a time. The label "Showing:" shows which one is visible.
+
+![Switching between two images](images/switch.png)
+
+For videos, the current frame number appears above the picture. Notes with frame numbers can be added below the block.
+
+![Two videos compared with a divider, with frame-numbered notes](images/video.png)
 
 ## Development
 
